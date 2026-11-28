@@ -1,4 +1,7 @@
-streamlit==1.35.0
-requests==2.31.0
-plotly==5.22.0
-reportlab==4.1.0
+# Frontend requirements (Streamlit UI)
+# Install with: pip install -r frontend/requirements.txt
+
+streamlit==1.35.0   # Web app framework for the dashboard
+requests==2.31.0    # Calls the FastAPI backend
+plotly==5.22.0      # Gauges and bar charts
+reportlab==4.1.0    # Generates the downloadable executive PDF

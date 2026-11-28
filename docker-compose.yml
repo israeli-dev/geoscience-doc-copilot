@@ -1,22 +1,32 @@
+# ---------------------------------------------------------------------------
+# Local development stack: FastAPI backend + Streamlit frontend.
+# Start with:  docker compose up --build
+# ---------------------------------------------------------------------------
 version: '3.8'
+
 services:
+  # FastAPI backend (the Gemini analysis engine).
   api:
-    build: .
+    build: .                # Uses the Dockerfile in the project root
     ports:
-      - "8001:8000"
+      - "8001:8000"         # host:container — note the container listens on 10000 (see Dockerfile)
     env_file:
-      - .env
+      - .env                # Loads GEMINI_API_KEY etc. from your local .env
     environment:
-      - GEMINI_API_KEY=${GEMINI_API_KEY}
-    restart: unless-stopped
-    
+      - GEMINI_API_KEY=${GEMINI_API_KEY}  # Also pass it through explicitly
+    restart: unless-stopped  # Restart automatically after crashes/reboots
+
+  # Streamlit web UI.
   frontend:
-    build: .
+    build: .                # Reuses the same image (backend requirements are installed, streamlit is not)
     ports:
       - "8501:8501"
+    # Launch Streamlit on all interfaces so the browser can reach the container.
     command: streamlit run frontend/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
     environment:
+      # NOTE: the app's API_URL is hardcoded in streamlit_app.py, so this value
+      # is informational unless the code is changed to read it.
       - API_URL=http://api:8000/api/upload-report
     depends_on:
-      - api
+      - api                 # Start the backend first
     restart: unless-stopped
